@@ -5,6 +5,10 @@ import { HTTPException } from "hono/http-exception";
 import { fetchFile } from "./utils";
 import { uploadBlob } from "./services/catbox";
 
+// Cloudflare max body size limit
+const DEFAULT_MAX_UPLOAD_SIZE = 100 * 1024 * 1024; // 100 MB
+const UPLOAD_SERVICES = ["catbox", "imgbb"] as const;
+
 interface Env {
   USERHASH: string;
   ALLOWED_ORIGIN: string;
@@ -12,16 +16,21 @@ interface Env {
   IMGBB_API_KEY: string;
 }
 
-interface BlobUploadBody {
+type UploadService = typeof UPLOAD_SERVICES[number];
+
+interface UploadServiceBody {
+  service: UploadService;
+}
+
+interface BlobUploadBody extends UploadServiceBody {
   file: File;
 }
 
-interface UrlUploadBody {
+interface UrlUploadBody extends UploadServiceBody {
   url: string;
 }
 
-// Cloudflare max body size limit
-const DEFAULT_MAX_UPLOAD_SIZE = 100 * 1024 * 1024; // 100 MB
+const defaultUploadService: UploadService = 'catbox';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -74,12 +83,15 @@ app.use(
 
 app.post("/blob", async (c) => {
   try {
-    const { file } = await c.req.parseBody<Partial<BlobUploadBody>>();
+    const { file, service } = await c.req.parseBody<Partial<BlobUploadBody>>();
+
     if (!file || !(file instanceof File)) {
       console.error("missing file in request body");
 
       return c.text("missing file in request body", 400);
     }
+
+    const uploadService = service ?? defaultUploadService;
 
     const userhash = c.env.USERHASH;
 
@@ -104,7 +116,7 @@ app.post("/blob", async (c) => {
 
 app.post("/url", async (c) => {
   try {
-    const { url } = await c.req.parseBody<Partial<UrlUploadBody>>();
+    const { url, service } = await c.req.parseBody<Partial<UrlUploadBody>>();
     if (typeof url !== "string") {
       return c.text("missing url in request body", 400);
     }
@@ -122,6 +134,7 @@ app.post("/url", async (c) => {
       );
     }
 
+    const uploadService = service ?? defaultUploadService;
     const urlClean = url.trim();
     const userhash = c.env.USERHASH;
 
