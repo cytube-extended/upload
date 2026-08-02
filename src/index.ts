@@ -2,8 +2,8 @@ import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
+import { uploadFile } from "catbox-node";
 import { fetchFile } from "./utils";
-import { uploadBlob } from "./services/catbox";
 
 // Cloudflare max body size limit
 const DEFAULT_MAX_UPLOAD_SIZE = 100 * 1024 * 1024; // 100 MB
@@ -96,8 +96,7 @@ app.post("/blob", async (c) => {
     const userhash = c.env.USERHASH;
 
     try {
-      const response = await uploadBlob(file, userhash);
-      const result = response.trim();
+      const result = await uploadFile(file, { userhash });
 
       c.header("Content-Type", "text/plain");
 
@@ -141,10 +140,8 @@ app.post("/url", async (c) => {
     try {
       const file = await fetchFile(urlClean);
 
-      // Use catbox
       try {
-        const response = await uploadBlob(file, userhash);
-        const result = response.trim();
+        const result = await uploadFile(file, { userhash });
 
         c.header("Content-Type", "text/plain");
 
