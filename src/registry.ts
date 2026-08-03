@@ -1,11 +1,14 @@
 import { catboxUploadFile, catboxUploadUrl } from "./services/catbox";
+import { imgbbFileUpload, imgbbUploadUrl } from "./services/imgbb";
 
 export const fileUploadRegistry = {
-  catbox: catboxUploadFile
+  catbox: catboxUploadFile,
+  imgbb: imgbbFileUpload,
 } as const;
 
 export const urlUploadRegistry = {
-  catbox: catboxUploadUrl
+  catbox: catboxUploadUrl,
+  imgbb: imgbbUploadUrl
 } as const;
 
 const fileUploadServiceNames = Object.keys(fileUploadRegistry);
