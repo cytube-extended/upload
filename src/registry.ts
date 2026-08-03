@@ -1,13 +1,16 @@
 import { catboxUploadFile, catboxUploadUrl } from "./services/catbox";
+import { litterboxUploadFile } from "./services/litterbox";
 import { imgbbFileUpload, imgbbUploadUrl } from "./services/imgbb";
 
 export const fileUploadRegistry = {
   catbox: catboxUploadFile,
+  litterbox: litterboxUploadFile,
   imgbb: imgbbFileUpload,
 } as const;
 
 export const urlUploadRegistry = {
   catbox: catboxUploadUrl,
+  litterbox: litterboxUploadFile,
   imgbb: imgbbUploadUrl
 } as const;
 
