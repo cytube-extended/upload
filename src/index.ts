@@ -55,7 +55,7 @@ app.post("/blob", bodyLimit({ maxSize: RUNTIME_MEMORY_LIMIT }), async (c) => {
     const err = error as Error;
     const msg = err.message ?? `failed to upload file to ${service}`;
 
-    console.error(msg);
+    console.error(error);
 
     return c.text(msg, 500);
   }
@@ -76,21 +76,22 @@ app.post("/url", bodyLimit({ maxSize: RUNTIME_MEMORY_LIMIT }), async (c) => {
 
     return c.text(result, 200);
   } catch (error) {
-    // Use file upload of the same service as a fallback
-    const file = await fetchFile(url);
-    const fileUploadService = getFileUploadService(service);
+    const err = error as Error;
+    const msg = err.message ?? `failed to upload url to ${service}`;
 
     try {
+      // Use file upload of the same service as a fallback
+      const file = await fetchFile(url);
+      const fileUploadService = getFileUploadService(service);
+
       const result = await fileUploadService(file);
 
       return c.text(result, 200);
-    } catch {
-      // If even file upload fails, return the original error
-      const err = error as Error;
-      const msg = err.message ?? `failed to upload url to ${service}`;
+    } catch (fallbackError) {
+      console.error(error);
+      console.error(fallbackError);
 
-      console.error(msg);
-
+      // If file upload fails, return the original error
       return c.text(msg, 500);
     }
   }
