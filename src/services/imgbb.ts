@@ -17,6 +17,6 @@ export const imgbbFileUpload = async (file: File): Promise<string> => {
   return result;
 };
 
-export const imgbbUploadUrl = async (url: string): Promise<string> => {
+export const imgbbUploadUrl = async (_url: string): Promise<string> => {
   throw new Error("imgbb url upload not implemented");
 };
