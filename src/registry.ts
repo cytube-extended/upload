@@ -1,41 +1,49 @@
-import { catboxUploadFile, catboxUploadUrl } from "./services/catbox";
-import { litterboxUploadFile, litterboxUploadUrl } from "./services/litterbox";
-import { imgbbFileUpload, imgbbUploadUrl } from "./services/imgbb";
+type FileUploadService = (file: File) => Promise<string>;
+type UrlUploadService = (url: string) => Promise<string>;
 
-export const fileUploadRegistry = {
-  catbox: catboxUploadFile,
-  litterbox: litterboxUploadFile,
-  imgbb: imgbbFileUpload,
-} as const;
+const fileUploadRegistry = new Map<string, FileUploadService>();
+const urlUploadRegistry = new Map<string, UrlUploadService>();
 
-export const urlUploadRegistry = {
-  catbox: catboxUploadUrl,
-  litterbox: litterboxUploadUrl,
-  imgbb: imgbbUploadUrl
-} as const;
+export const registerFileUploadService = (
+  name: string,
+  svc: FileUploadService,
+) => {
+  if (!fileUploadRegistry.has(name)) {
+    fileUploadRegistry.set(name, svc);
+  }
+};
+export const registerUrlUploadService = (
+  name: string,
+  svc: UrlUploadService,
+) => {
+  if (!urlUploadRegistry.has(name)) {
+    urlUploadRegistry.set(name, svc);
+  }
+};
 
-const fileUploadServiceNames = Object.keys(fileUploadRegistry);
-const urlUploadServiceNames = Object.keys(urlUploadRegistry);
+export const registerService = (
+  name: string,
+  fileService: FileUploadService,
+  urlService: UrlUploadService,
+) => {
+  registerFileUploadService(name, fileService);
+  registerUrlUploadService(name, urlService);
+};
 
-type FileUploadServiceName = keyof typeof fileUploadRegistry;
-type UrlUploadServiceName = keyof typeof urlUploadRegistry;
+export const getFileUploadService = (svcName: string): FileUploadService => {
+  const svc = fileUploadRegistry.get(svcName);
+  if (!svc) {
+    throw new Error(`file upload service not found ${svcName}`);
+  }
 
-type FileUploadService = typeof fileUploadRegistry[FileUploadServiceName];
-type UrlUploadService = typeof urlUploadRegistry[UrlUploadServiceName];
+  return svc;
+};
 
-const defaultFileUploadService: FileUploadServiceName = 'catbox';
-const defaultUrlUploadService: UrlUploadServiceName = 'catbox';
+export const getUrlUploadService = (svcName: string): UrlUploadService => {
+  const svc = urlUploadRegistry.get(svcName);
+  if (!svc) {
+    throw new Error(`url upload service not found ${svcName}`);
+  }
 
-export const getFileUploadService = (serviceName: string = defaultFileUploadService): FileUploadService => {
-  const fileUploadServiceName = fileUploadServiceNames.includes(serviceName) ? serviceName as FileUploadServiceName : defaultFileUploadService;
-  const fileUploadService = fileUploadRegistry[fileUploadServiceName];
-
-  return fileUploadService;
-}
-
-export const getUrlUploadService = (serviceName: string = defaultUrlUploadService): UrlUploadService => {
-  const urlUploadServiceName = urlUploadServiceNames.includes(serviceName) ? serviceName as UrlUploadServiceName : defaultUrlUploadService;
-  const urlUploadService = urlUploadRegistry[urlUploadServiceName];
-
-  return urlUploadService;
-}
+  return svc;
+};

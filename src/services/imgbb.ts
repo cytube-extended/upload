@@ -3,16 +3,11 @@ import { env } from "cloudflare:workers";
 
 const imgbbApiKey = env.IMGBB_API_KEY;
 
-export const imgbbFileUpload = async (file: File): Promise<string> => {
-  const response = await imgbbUpload({
+export const imgbbUploadFile = async (file: File): Promise<string> => {
+  const { data: { url: result } } = await imgbbUpload({
     key: imgbbApiKey,
     image: file,
   });
-
-  const { data } = response;
-  const { url } = data;
-
-  const result = url;
 
   return result;
 };
