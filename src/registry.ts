@@ -1,5 +1,5 @@
 import { catboxUploadFile, catboxUploadUrl } from "./services/catbox";
-import { litterboxUploadFile } from "./services/litterbox";
+import { litterboxUploadFile, litterboxUploadUrl } from "./services/litterbox";
 import { imgbbFileUpload, imgbbUploadUrl } from "./services/imgbb";
 
 export const fileUploadRegistry = {
@@ -10,7 +10,7 @@ export const fileUploadRegistry = {
 
 export const urlUploadRegistry = {
   catbox: catboxUploadUrl,
-  litterbox: litterboxUploadFile,
+  litterbox: litterboxUploadUrl,
   imgbb: imgbbUploadUrl
 } as const;
 
